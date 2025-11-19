@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Unit Converter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 40px;
+        }
+
+        .container {
+            width: 400px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #005fc3;
+        }
+
+        .result {
+            padding: 15px;
+            background: #e8f6e8;
+            border: 1px solid #b6e0b4;
+            margin-top: 15px;
+            border-radius: 6px;
+        }
+
+        .error {
+            padding: 15px;
+            background: #fce4e4;
+            border: 1px solid #f3bcbc;
+            margin-top: 15px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Unit Converter</h2>
+
+        <label>Value:</label>
+        <input type="number" id="value" placeholder="Enter a value">
+
+        <label>From Unit:</label>
+        <select id="from_unit">
+            <option value="mi">Miles (mi)</option>
+            <option value="km">Kilometers (km)</option>
+            <option value="c">Celsius (°C)</option>
+            <option value="f">Fahrenheit (°F)</option>
+        </select>
+
+        <label>To Unit:</label>
+        <select id="to_unit">
+            <option value="km">Kilometers (km)</option>
+            <option value="mi">Miles (mi)</option>
+            <option value="f">Fahrenheit (°F)</option>
+            <option value="c">Celsius (°C)</option>
+        </select>
+
+        <button onclick="convert()">Convert</button>
+
+        <div id="output"></div>
+    </div>
+
+
+    <script>
+        function convert() {
+            const value = document.getElementById("value").value;
+            const from_unit = document.getElementById("from_unit").value;
+            const to_unit = document.getElementById("to_unit").value;
+
+            fetch("/convert", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    value: value,
+                    from_unit: from_unit,
+                    to_unit: to_unit
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    const output = document.getElementById("output");
+
+                    if (data.error) {
+                        output.innerHTML = `<div class="error">${data.error}</div>`;
+                    } else {
+                        output.innerHTML =
+                            `<div class="result">Result: <strong>${data.result} ${data.unit}</strong></div>`;
+                    }
+                })
+                .catch(err => {
+                    document.getElementById("output").innerHTML =
+                        `<div class="error">Network error: ${err}</div>`;
+                });
+        }
+    </script>
+
+</body>
+
+</html>
